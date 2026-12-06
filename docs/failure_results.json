@@ -1,0 +1,186 @@
+{
+  "truth_rows": 498500,
+  "truth_amount": "78444125.84",
+  "results": [
+    {
+      "no": 1,
+      "scenario": "Crash while writing chunk 1",
+      "expected": "RECOVER",
+      "outcome": "crashed with 0 chunks saved -> PUBLISHED",
+      "report_table": "complete & correct",
+      "passed": true,
+      "seconds": 10.1
+    },
+    {
+      "no": 2,
+      "scenario": "Crash while writing chunk 3",
+      "expected": "RECOVER",
+      "outcome": "crashed with 2 chunks saved -> PUBLISHED",
+      "report_table": "complete & correct",
+      "passed": true,
+      "seconds": 9.4
+    },
+    {
+      "no": 3,
+      "scenario": "Crash while writing chunk 5",
+      "expected": "RECOVER",
+      "outcome": "crashed with 4 chunks saved -> PUBLISHED",
+      "report_table": "complete & correct",
+      "passed": true,
+      "seconds": 10.5
+    },
+    {
+      "no": 4,
+      "scenario": "Crash while writing chunk 8",
+      "expected": "RECOVER",
+      "outcome": "crashed with 7 chunks saved -> PUBLISHED",
+      "report_table": "complete & correct",
+      "passed": true,
+      "seconds": 12.3
+    },
+    {
+      "no": 5,
+      "scenario": "Crash while writing chunk 10",
+      "expected": "RECOVER",
+      "outcome": "crashed with 9 chunks saved -> PUBLISHED",
+      "report_table": "complete & correct",
+      "passed": true,
+      "seconds": 12.6
+    },
+    {
+      "no": 6,
+      "scenario": "Process killed instantly (kill -9) mid-load",
+      "expected": "RECOVER",
+      "outcome": "killed with 3 chunks saved, status left as LOADING -> PUBLISHED",
+      "report_table": "complete & correct",
+      "passed": true,
+      "seconds": 10.0
+    },
+    {
+      "no": 7,
+      "scenario": "Database connection terminated mid-load",
+      "expected": "RECOVER",
+      "outcome": "connection cut (InterfaceError) with 4 chunks saved -> PUBLISHED",
+      "report_table": "complete & correct",
+      "passed": true,
+      "seconds": 9.2
+    },
+    {
+      "no": 8,
+      "scenario": "Two crashes in a row (chunk 3, then chunk 7)",
+      "expected": "RECOVER",
+      "outcome": "after 2 crashes 6 chunks saved -> PUBLISHED",
+      "report_table": "complete & correct",
+      "passed": true,
+      "seconds": 11.7
+    },
+    {
+      "no": 9,
+      "scenario": "Crash after the last chunk, before the batch is marked LOADED",
+      "expected": "RECOVER",
+      "outcome": "reconcile refused the unfinished batch -> PUBLISHED",
+      "report_table": "complete & correct",
+      "passed": true,
+      "seconds": 13.7
+    },
+    {
+      "no": 10,
+      "scenario": "Whole batch processed twice (full reload of a published batch)",
+      "expected": "RECOVER",
+      "outcome": "first run PUBLISHED, then full re-run -> PUBLISHED",
+      "report_table": "complete & correct",
+      "passed": true,
+      "seconds": 26.2
+    },
+    {
+      "no": 11,
+      "scenario": "Publish step run twice",
+      "expected": "RECOVER",
+      "outcome": "first run PUBLISHED, then publish repeated -> PUBLISHED",
+      "report_table": "complete & correct",
+      "passed": true,
+      "seconds": 15.7
+    },
+    {
+      "no": 12,
+      "scenario": "File altered after the bank sent it (one amount changed)",
+      "expected": "BLOCK",
+      "outcome": "LOAD FAILED x4: RuntimeError: File fingerprint mismatch for transactions_2026-11-01.csv: the file is damaged o",
+      "report_table": "empty (nothing published)",
+      "passed": true,
+      "seconds": 0.4
+    },
+    {
+      "no": 13,
+      "scenario": "File cut short (last 1,000 rows missing; fingerprint updated to match)",
+      "expected": "BLOCK",
+      "outcome": "BLOCKED: ROW_COUNT_MATCH, AMOUNT_TOTAL_MATCH, EVERY_SOURCE_ROW_ACCOUNTED",
+      "report_table": "empty (nothing published)",
+      "passed": true,
+      "seconds": 4.2
+    },
+    {
+      "no": 14,
+      "scenario": "Bank's control file reports a different dollar total (+$100)",
+      "expected": "BLOCK",
+      "outcome": "BLOCKED: AMOUNT_TOTAL_MATCH",
+      "report_table": "empty (nothing published)",
+      "passed": true,
+      "seconds": 5.1
+    },
+    {
+      "no": 15,
+      "scenario": "A loaded row deleted behind the pipeline's back",
+      "expected": "BLOCK",
+      "outcome": "BLOCKED: ROW_COUNT_MATCH, AMOUNT_TOTAL_MATCH, EVERY_SOURCE_ROW_ACCOUNTED, CHECKPOINTS_MATCH_TABLES",
+      "report_table": "empty (nothing published)",
+      "passed": true,
+      "seconds": 5.0
+    },
+    {
+      "no": 16,
+      "scenario": "A loaded row's amount changed by one cent",
+      "expected": "BLOCK",
+      "outcome": "BLOCKED: AMOUNT_TOTAL_MATCH",
+      "report_table": "empty (nothing published)",
+      "passed": true,
+      "seconds": 5.2
+    },
+    {
+      "no": 17,
+      "scenario": "A fake extra transaction slipped into the loaded data",
+      "expected": "BLOCK",
+      "outcome": "BLOCKED: ROW_COUNT_MATCH, AMOUNT_TOTAL_MATCH, EVERY_SOURCE_ROW_ACCOUNTED, CHECKPOINTS_MATCH_TABLES",
+      "report_table": "empty (nothing published)",
+      "passed": true,
+      "seconds": 4.8
+    },
+    {
+      "no": 18,
+      "scenario": "A checkpoint row lost while its chunk's data is still there",
+      "expected": "RECOVER",
+      "outcome": "chunk 4 re-done from scratch -> PUBLISHED",
+      "report_table": "complete & correct",
+      "passed": true,
+      "seconds": 10.1
+    },
+    {
+      "no": 19,
+      "scenario": "Source sends 2% bad rows (limit is 1%)",
+      "expected": "BLOCK",
+      "outcome": "BLOCKED: REJECT_RATE_WITHIN_LIMIT",
+      "report_table": "empty (nothing published)",
+      "passed": true,
+      "seconds": 3.6
+    },
+    {
+      "no": 20,
+      "scenario": "Tonight's file never arrives",
+      "expected": "BLOCK",
+      "outcome": "LOAD FAILED x4: FileNotFoundError: [Errno 2] No such file or directory: '/Users/gunjansureka/Documents/financial-ba",
+      "report_table": "empty (nothing published)",
+      "passed": true,
+      "seconds": 0.2
+    }
+  ]
+}

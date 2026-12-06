@@ -1,0 +1,68 @@
+// =============================================================================
+// DAX measures for the Financial Batch Recovery Power BI report.
+// Create them in a table called "_Measures" (Home > Enter data > name it
+// _Measures > Load), then Modeling > New measure for each one.
+//
+// Table names used (renamed in Power BI from the PostgreSQL views):
+//   Transactions  = reporting fact_transactions
+//   Accounts      = reporting dim_account
+//   Merchants     = reporting dim_merchant
+//   Dates         = reporting dim_date        (marked as date table on full_date)
+//   Batches       = reporting pipeline_batches
+//   Checks        = reporting reconciliation_checks
+//   Attempts      = reporting load_attempts
+//   Rejections    = reporting rejected_rows_summary
+// =============================================================================
+
+// ---------- Business measures (page 1) ----------
+Transactions = COUNTROWS ( Transactions )
+
+Total Amount = SUM ( Transactions[amount] )
+
+Avg Transaction = DIVIDE ( [Total Amount], [Transactions] )
+
+Active Accounts = DISTINCTCOUNT ( Transactions[account_id] )
+
+Completed Amount =
+CALCULATE ( [Total Amount], Transactions[status] = "COMPLETED" )
+
+Decline Rate =
+DIVIDE (
+    CALCULATE ( [Transactions], Transactions[status] = "DECLINED" ),
+    [Transactions]
+)
+
+Refund Rate =
+DIVIDE (
+    CALCULATE ( [Total Amount], Transactions[txn_type] = "REFUND" ),
+    CALCULATE ( [Total Amount], Transactions[txn_type] = "PAYMENT" )
+)
+
+Amount Prev Day =
+CALCULATE ( [Total Amount], DATEADD ( Dates[full_date], -1, DAY ) )
+
+Day over Day % =
+DIVIDE ( [Total Amount] - [Amount Prev Day], [Amount Prev Day] )
+
+// ---------- Pipeline health measures (page 2) ----------
+Batches Published =
+CALCULATE ( COUNTROWS ( Batches ), Batches[status] = "PUBLISHED" )
+
+Rows Loaded = SUM ( Batches[rows_loaded] )
+
+Rows Rejected = SUM ( Batches[rows_rejected] )
+
+Reject Rate = DIVIDE ( [Rows Rejected], SUM ( Batches[expected_rows] ) )
+
+Checks Run = COUNTROWS ( Checks )
+
+Checks Passed % =
+DIVIDE ( CALCULATE ( COUNTROWS ( Checks ), Checks[passed] = TRUE () ), [Checks Run] )
+
+Load Attempts = COUNTROWS ( Attempts )
+
+Failed Attempts =
+CALCULATE ( COUNTROWS ( Attempts ), Attempts[outcome] = "FAILED" )
+
+Chunks Skipped on Resume =
+CALCULATE ( SUM ( Attempts[chunks_skipped] ), Attempts[mode] = "RESUME" )

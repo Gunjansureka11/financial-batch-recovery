@@ -1,0 +1,6 @@
+data/
+airflow_home/
+__pycache__/
+*.log
+.powerbi_login.txt
+.DS_Store
